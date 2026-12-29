@@ -46,6 +46,20 @@ async function traerImagen(id){
 }
 // La API apunta a GitHub, que corta las descargas seguidas (429). jsDelivr sirve los mismos archivos sin ese límite
 const cdn=u=>u.replace('https://raw.githubusercontent.com/PokeAPI/sprites/master/','https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/');
+// Pixel art animado para la ficha. Parte el normal y se cambia cuando el animado termina de bajar; si no existe o no hay internet, queda el normal
+const GIF='https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/{id}.gif';
+function animar(p){
+  const id=idApi(p);if(!id||calm)return;
+  const g=new Image();
+  g.onload=()=>{
+    const d=$('dlg'),t=d.querySelector('.dh .tk');if(!d.open||+d.dataset.n!==p.n||!t)return;
+    const i=document.createElement('img');i.className='tk vivo';i.alt='';i.draggable=false;i.dataset.p=p.n;
+    // cada animado viene recortado distinto: el margen mantiene el tamaño real entre ellos
+    i.style.padding=Math.max(0,(128-Math.max(g.naturalWidth,g.naturalHeight)*4/3)/2)+'px';
+    i.src=g.src;t.replaceWith(i);
+  };
+  g.src=GIF.replace('{id}',id);
+}
 const idApi=p=>R.api?.[p.n-1];
 const img=(p,url)=>`<img class="tk" src="${cdn(url)}" alt="" data-p="${p.n}" draggable="false">`;
 const tk=p=>{const id=idApi(p);return !id?gema(p):urls[id]?img(p,urls[id]):gema(p,`data-pide="${p.n}"`)};
@@ -174,7 +188,7 @@ function where(n,en){const d=[...(R.donde?.[n]||[])].sort((a,b)=>(b[0]===en)-(a[
 const best=(n,l)=>{const a=(R.donde?.[n]||[]).filter(x=>x[0]===l&&x[2]<9);if(!a.length)return '';return a.some(x=>x[2]===2||x[2]===4)?'Fijo':Math.max(...a.map(x=>top(x[5])))+'%'};
 function card(n){const p=by(n),d=$('dlg'),first=!d.open||+d.dataset.n!==n;d.dataset.n=n;let r=p;while(r.pre)r=by(r.pre);const f=[r];for(let i=0;i<f.length;i++)P.forEach(x=>{if(x.pre===f[i].n)f.push(x)});
  d.innerHTML=`<div class="dh" style="--c:${p.c}">${tk(p)}<div><b>${pad(n)}</b><h2>${p.name}</h2>${p.t.map(t=>`<span class="ty" style="background:${C[t]}">${t}</span>`).join('')}${rank(n)?`<span class="rk ${rank(n)}">${rank(n)==='leg'?'Legendario':'Raro'}</span>`:''}</div></div><div class="db"><p><b>Su lugar:</b> caja ${p.box}, fila ${p.r}, columna ${p.k}</p>${p.via==='Atrapar'&&R.donde?.[n]&&p.loc.length?(p.how.includes('. O: ')?`<p><b>También:</b> ${p.how.split('. O: ')[1]}</p>`:''):`<p><b>${p.via}:</b> ${p.how}</p>`}${f.length>1?`<div class="fam">${f.map(x=>`<button data-go="${x.n}" class="${x.n===n?'me':''} ${has(x.n)?'':'off'}">${tk(x)}${x.name}</button>`).join('')}</div>`:''}<button class="more" id="dm" style="margin:0 0 8px">${has(n)?'Quitar de mis cajas':'¡Lo atrapé!'}</button><div class="two"><button id="dw">${w[n]?'Quitar objetivo':'Marcar objetivo'}</button><button id="dx">Cerrar</button></div>${where(n,$('pd').open?here:'')}</div>`;if(first)d.scrollTop=0;
- $('dm').onclick=()=>{d.close();mark(n,!has(n))};$('dw').onclick=()=>wish(n);$('dx').onclick=()=>d.close();if(!d.open)d.showModal()}
+ $('dm').onclick=()=>{d.close();mark(n,!has(n))};$('dw').onclick=()=>wish(n);$('dx').onclick=()=>d.close();if(!d.open)d.showModal();animar(p)}
 const go=t=>{tab=t;varios=false;for(const x of['cajas','mapa','lista','plan','avance'])$('v-'+x).hidden=x!==t;document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('a',b.dataset.t===t);b.setAttribute('aria-current',b.dataset.t===t)});render();scrollTo(0,0)};
 const filt=(id,v)=>{for(const i of['q','fv','ft','fl'])$(i).value='';$('fe').value='no';$(id).value=v;lim=40;go('lista')};
 const ic={mapa:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',cajas:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',lista:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>',plan:'<path d="M12 21s7-6.500 7-12a7 7 0 10-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>',avance:'<path d="M5 20v-7M12 20V4M19 20v-11"/>'};

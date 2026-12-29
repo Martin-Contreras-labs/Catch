@@ -31,6 +31,8 @@ En **Avance → Respaldo** se copia un código con todo el progreso. Ese mismo c
 
 `traerImagen(id)`, en `js/app.js`, consulta la API y devuelve `sprites.front_default`. Para usar otra API con el mismo formato, cambia la constante `API` (y `HOST` en `sw.js` si las imágenes viven en otro dominio). Cada imagen queda guardada tras verla con la app instalada; mientras carga o sin internet se ve la gema.
 
+En la ficha de cada uno se usa su versión animada (`GIF`, en el mismo archivo). Si no existe, queda la imagen normal.
+
 ## Agregar otra región
 
 1. Copia `regiones/galar.js` con otro nombre y cambia `id`, `nombre`, `juego`, la lista, los regalos y el mapa. Los números van seguidos desde el 1. `api` es el ID de cada uno en la API de imágenes, en el mismo orden de la lista; sin él se usan las gemas. `donde` (lugar, parte, forma, nivel y % por clima) y `nidos` (incursiones) son opcionales.
