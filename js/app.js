@@ -26,8 +26,40 @@ Siniestro:'<path d="M2 7q5 3 10 2 5 1 10-2 0 11-6 11-3 0-4-4-1 4-4 4-6 0-6-11z"/
 Hada:'<path d="M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>'};
 const rank=n=>R.legendarios.includes(n)?'leg':R.raros.some(([a,b])=>n>=a&&n<=b)?'rar':'';
 const stage=p=>p.pre?1+stage(by(p.pre)):1;
-const tk=p=>{const n=p.n,g=stage(p),k=5+n%4,a=(n*37%60)/57,R=[0,37,42,47][g]+(rank(n)==='leg'?6:0),c2=C[p.t[1]]||p.c,i=(t,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})" fill="#fff">${IC[t]}</g>`;
-return `<svg class="tk" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${poly(k,Math.min(R,49),a,[1,.96,.86,.78][g])}" fill="${c2}"/>${g>1?`<polygon points="${poly(k,R-4,a+Math.PI/k,.9)}" fill="#fff" fill-opacity=".45"/>`:''}<polygon points="${poly(k,R-7,a+(g>1?Math.PI/k:0),.97)}" fill="${p.c}"/>${p.t[1]?i(p.t[0],25,24,1.25)+i(p.t[1],52,51,1):i(p.t[0],27,27,1.9)}</svg>`};
+const gema=(p,x='')=>{const n=p.n,g=stage(p),k=5+n%4,a=(n*37%60)/57,R=[0,37,42,47][g]+(rank(n)==='leg'?6:0),c2=C[p.t[1]]||p.c,i=(t,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})" fill="#fff">${IC[t]}</g>`;
+return `<svg class="tk" ${x} viewBox="0 0 100 100" aria-hidden="true"><polygon points="${poly(k,Math.min(R,49),a,[1,.96,.86,.78][g])}" fill="${c2}"/>${g>1?`<polygon points="${poly(k,R-4,a+Math.PI/k,.9)}" fill="#fff" fill-opacity=".45"/>`:''}<polygon points="${poly(k,R-7,a+(g>1?Math.PI/k:0),.97)}" fill="${p.c}"/>${p.t[1]?i(p.t[0],25,24,1.25)+i(p.t[1],52,51,1):i(p.t[0],27,27,1.9)}</svg>`};
+// Imagen de cada uno: sale de la API. La gema queda mientras carga, sin internet o si algo falla
+const API='https://pokeapi.co/api/v2/pokemon/{id}',KS='catch:sprites';
+let urls={};try{urls=JSON.parse(localStorage.getItem(KS))||{}}catch{}
+async function traerImagen(id){
+  if(!Number.isInteger(id)||id<1)throw new TypeError('El ID debe ser un número entero positivo');
+  if(urls[id])return urls[id];
+  const r=await fetch(API.replace('{id}',id));
+  if(!r.ok)throw new Error(`La API respondió ${r.status} para el ID ${id}`);
+  const url=(await r.json())?.sprites?.front_default;
+  if(!url)throw new Error(`El ID ${id} no tiene imagen`);
+  urls[id]=url;try{localStorage.setItem(KS,JSON.stringify(urls))}catch{}
+  return url;
+}
+const idApi=p=>R.api?.[p.n-1];
+const img=(p,url)=>`<img class="tk" src="${url}" alt="" data-p="${p.n}" draggable="false">`;
+const tk=p=>{const id=idApi(p);return !id?gema(p):urls[id]?img(p,urls[id]):gema(p,`data-pide="${p.n}"`)};
+// Pide de a 6 y solo lo que sigue en pantalla
+const cola=new Set();let activos=0;
+const gemas=n=>document.querySelectorAll(`svg[data-pide="${n}"]`);
+function pedir(){
+  for(const n of cola){
+    if(activos>=6)return;
+    cola.delete(n);
+    if(!gemas(n).length)continue;
+    activos++;
+    traerImagen(idApi(by(n))).then(url=>gemas(n).forEach(g=>g.outerHTML=img(by(n),url)))
+      .catch(e=>{console.warn(e.message);gemas(n).forEach(g=>g.removeAttribute('data-pide'))})
+      .finally(()=>{activos--;pedir()});
+  }
+}
+new MutationObserver(()=>{document.querySelectorAll('svg[data-pide]').forEach(g=>cola.add(+g.dataset.pide));pedir()}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('error',e=>{const i=e.target;if(i.matches?.('img.tk'))i.outerHTML=gema(by(+i.dataset.p))},true);
 const star='<svg class="st" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7 7 .6-5.300 4.800L18.400 22 12 18l-6.400 4 1.700-7.600L2 9.600 9 9z"/></svg>';
 const KEY='catch:'+R.id;let ls={};try{ls=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 let h={...ls.h},w={...ls.w},box=Math.min(ls.box||1,NB),tab='cajas',lim=40,sug=0,tt;
@@ -46,7 +78,7 @@ function mark(n,v,quiet){const p=by(n),b=P.filter(x=>x.box===p.box),was=cnt(b)==
 // Captura: seis cristales giran, se cierran sobre la gema y estallan. Tocar la salta
 function caught(p){const d=$('fx');if(matchMedia('(prefers-reduced-motion:reduce)').matches||d.open)return Promise.resolve();
  const lg=rank(p.n)==='leg',c1=lg?'#ffd23f':p.c,c2=lg?'#fff3b8':C[p.t[1]]||'#ffffff',N=lg?36:22;d.style.setProperty('--c',lg?'#b87a00':p.c);
- d.innerHTML=`<svg viewBox="-300 -300 600 600" aria-hidden="true"><g class="rays">${Array.from({length:12},(_,i)=>`<path d="M0 0L-56 -900H56z" fill="${c2}" transform="rotate(${i*30})"/>`).join('')}</g><circle class="rg1" r="110"/><circle class="rg2" r="110"/>${Array.from({length:N},(_,i)=>`<g transform="rotate(${i*360/N+i%3*5})"><path class="sp" style="--d:${-150-i*53%130}px" d="M0-9L5 0 0 9-5 0z" fill="${i%2?'#fff':c1}"/></g>`).join('')}<g class="gm"><g transform="translate(-55 -55) scale(1.1)">${tk(p).replace('<svg','<svg width="100" height="100"')}</g></g><g class="orb">${Array.from({length:6},(_,i)=>`<g transform="rotate(${i*60})"><g class="sh"><path d="M0-52L24-8 0 26-24-8z" fill="${c1}"/><path d="M0-52L24-8 0 26z" fill="${c2}" fill-opacity=".55"/><path d="M0-52L24-8 0 26-24-8z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g></g>`).join('')}</g><circle class="fl1" r="190"/></svg><div class="tx"><strong>${lg?'¡Legendario!':'¡Atrapado!'}</strong><b>${pad(p.n)} ${p.name}</b><span>Llevas ${cnt(P)} de ${TOT}</span></div>`;
+ d.innerHTML=`<svg viewBox="-300 -300 600 600" aria-hidden="true"><g class="rays">${Array.from({length:12},(_,i)=>`<path d="M0 0L-56 -900H56z" fill="${c2}" transform="rotate(${i*30})"/>`).join('')}</g><circle class="rg1" r="110"/><circle class="rg2" r="110"/>${Array.from({length:N},(_,i)=>`<g transform="rotate(${i*360/N+i%3*5})"><path class="sp" style="--d:${-150-i*53%130}px" d="M0-9L5 0 0 9-5 0z" fill="${i%2?'#fff':c1}"/></g>`).join('')}<g class="gm"><g transform="translate(-55 -55) scale(1.1)">${urls[idApi(p)]?`<image href="${urls[idApi(p)]}" x="-15" y="-15" width="130" height="130"/>`:gema(p,'width="100" height="100"')}</g></g><g class="orb">${Array.from({length:6},(_,i)=>`<g transform="rotate(${i*60})"><g class="sh"><path d="M0-52L24-8 0 26-24-8z" fill="${c1}"/><path d="M0-52L24-8 0 26z" fill="${c2}" fill-opacity=".55"/><path d="M0-52L24-8 0 26-24-8z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g></g>`).join('')}</g><circle class="fl1" r="190"/></svg><div class="tx"><strong>${lg?'¡Legendario!':'¡Atrapado!'}</strong><b>${pad(p.n)} ${p.name}</b><span>Llevas ${cnt(P)} de ${TOT}</span></div>`;
  d.showModal();return new Promise(ok=>{const t=setTimeout(()=>d.close(),lg?3600:2800);d.onpointerdown=()=>d.close();d.onclose=()=>{clearTimeout(t);d.innerHTML='';ok()}})}
 function wish(n){w[n]=!w[n];keep();render()}
 function toast(t,undo){clearTimeout(tt);const e=$('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Deshacer';b.onclick=()=>{e.hidden=true;undo()};e.append(b)}($('pd').open?$('pd'):document.body).append(e);e.hidden=false;tt=setTimeout(()=>e.hidden=true,5000)}
