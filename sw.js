@@ -1,5 +1,5 @@
 // Red primero para recibir cambios; si no hay internet, usa la copia guardada. Sube VERSION al agregar archivos.
-const VERSION = 'catch-1';
+const VERSION = 'catch-2';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'regiones/galar.js',
   'fuentes/rubik-latin-400-normal.woff2', 'fuentes/rubik-latin-600-normal.woff2', 'fuentes/rubik-latin-800-normal.woff2',
   'fuentes/sofia-sans-extra-condensed-latin-600-normal.woff2', 'iconos/icon-192.png', 'iconos/icon-512.png', 'iconos/apple-touch-icon.png'];

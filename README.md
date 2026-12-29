@@ -29,7 +29,7 @@ En **Avance → Respaldo** se copia un código con todo el progreso. Ese mismo c
 
 ## Agregar otra región
 
-1. Copia `regiones/galar.js` con otro nombre y cambia `id`, `nombre`, `juego`, la lista, los regalos y el mapa. Los números van seguidos desde el 1.
+1. Copia `regiones/galar.js` con otro nombre y cambia `id`, `nombre`, `juego`, la lista, los regalos y el mapa. Los números van seguidos desde el 1. `donde` (lugar, parte, forma, nivel y % por clima) y `nidos` (incursiones) son opcionales.
 2. Agrega su `<script>` en `index.html`, antes de `js/app.js`.
 3. Agrégalo a `ARCHIVOS` en `sw.js` y sube `VERSION`.
 

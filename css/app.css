@@ -78,3 +78,10 @@ header{padding-top:calc(18px + env(safe-area-inset-top,0px))}
 #reg{background:none;border:0;font-weight:600;padding:0;min-height:44px}
 textarea{width:100%;font:16px/1.4 ui-monospace,monospace;color:inherit;background:var(--slot);border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 .ins{background:var(--slot);border-radius:18px;padding:16px;margin-bottom:16px}.ins p{margin:4px 0 0}.ins button{margin-right:14px;font-weight:600;color:var(--pinkt)}
+
+h4{margin:22px 0 6px;font-size:19px;line-height:1.2}
+.wh{list-style:none;margin:0;padding:0}.wh li{padding:10px 0;border-bottom:1px solid var(--line)}.wh li:last-child{border:0}
+.wh strong{display:block}.wh strong span{font-weight:400}.wh small{display:block;color:var(--soft);font-size:14px}.wh p{margin:4px 0 0;font-size:15px}
+.wh i{display:block;height:8px;border-radius:4px;background:var(--slot);margin-top:7px;overflow:hidden}.wh i b{display:block;height:100%;background:var(--pink);border-radius:4px}
+.wh .en{background:var(--slot);border-radius:14px;padding:10px 12px;border:0;margin-bottom:4px}.wh .en i{background:var(--bg)}
+.wh summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--pinkt);cursor:pointer}
