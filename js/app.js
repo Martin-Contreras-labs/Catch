@@ -94,7 +94,7 @@ function wish(n){w[n]=!w[n];keep();render()}
 function toast(t,undo){clearTimeout(tt);const e=$('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Deshacer';b.onclick=()=>{e.hidden=true;undo()};e.append(b)}($('pd').open?$('pd'):document.body).append(e);e.hidden=false;tt=setTimeout(()=>e.hidden=true,5000)}
 function boom(t,undo){toast(t,undo);const c=Object.values(C);$('boom').innerHTML=Array.from({length:50},(_,i)=>`<i style="left:${Math.random()*100}%;background:${c[i%18]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>$('boom').innerHTML='',2600)}
 const row=p=>`<button class="row" data-n="${p.n}">${tk(p)}<div><b>${pad(p.n)} ${p.name}</b><small>${p.how}</small></div><em>${has(p.n)?'Lo tengo':'Caja '+p.box}</em></button>`;
-const bar=(l,a,t,c,x='')=>`<button class="pl" ${x} style="--c:${c||'var(--pink)'}"><span>${l}</span><b>${a}</b><i><b style="width:${t}%"></b></i></button>`;
+const bar=(l,a,t,c,x='')=>`<button class="pl" ${x} style="--c:${c||'var(--rojo)'}"><span>${l}</span><b>${a}</b><i><b style="width:${t}%"></b></i></button>`;
 const cells=(b,min=0,lab=p=>pad(p.n))=>b.map(p=>`<button class="s ${has(p.n)?'on':''} ${rank(p.n)}" data-n="${p.n}" style="--c:${p.c}" aria-label="${pad(p.n)} ${p.name}, ${has(p.n)?'lo tengo':'me falta'}">${tk(p)}<span>${lab(p)}</span><u>${p.name}</u>${w[p.n]?star:''}</button>`).join('')+'<div class="s no"></div>'.repeat(Math.max(0,min-b.length));
 function boxes(){const b=P.filter(p=>p.box===box);$('bn').textContent='Caja '+box;$('bi').textContent=`${pad(b[0].n)} a ${pad(b.at(-1).n)}, tienes ${cnt(b)} de ${b.length}`;
  $('grid').innerHTML=cells(b,30);
@@ -103,15 +103,38 @@ function boxes(){const b=P.filter(p=>p.box===box);$('bn').textContent='Caja '+bo
  $('qh').textContent=varios?'Toca los que ya tienes. Vuelve a tocar para quitar. Puedes deslizar a otra caja.':'Desliza hacia los lados para cambiar de caja. Toca un espacio para ver su ficha. Mantenlo presionado para marcarlo al tiro.';
  $('pick').innerHTML=Array.from({length:NB},(_,i)=>{const q=P.filter(p=>p.box===i+1);return `<button data-b="${i+1}" class="${i+1===box?'a':''} ${cnt(q)===q.length?'f':''}" aria-label="Caja ${i+1}">${i+1}</button>`}).join('')}
 const K={campo:'#4f9a3a',lago:'#2476d2',bosque:'#1f7a5c',mina:'#7a5f4c',ciudad:'#d8483a',nieve:'#3d9db0',arena:'#c07f1f',roca:'#8a6a9e',costa:'#1f8aa8'};
-const M=R.mapa.lugares.map(([l,x,y,k])=>({l:l.replace('|',' '),t:l.split('|'),x,y,k})),HM=R.mapa.alto;
-const at=l=>P.filter(p=>p.loc.includes(l)||R.regalos[l]?.includes(p.n)),FULL=[0,0,360,HM];let vb=[...FULL],here='',onlyNo=false,fr=0;
-function map(){const c=2*Math.PI*21;$('map').innerHTML=`<path class="ln" d="${R.mapa.camino}"/>${R.mapa.zonas.map(z=>`<rect class="z" x="14" y="${z.y}" width="332" height="${z.alto}" rx="24"/><text class="zt" x="180" y="${z.y+22}">${z.nombre}</text>`).join('')}`+M.map(m=>{const a=at(m.l),k=cnt(a),f=a.length-k;const lb=m.t.map((t,i)=>`<text x="${m.x}" y="${m.y+37+i*13}">${t}</text>`).join('');
- if(!a.length)return `<g><rect x="${m.x-9}" y="${m.y-9}" width="18" height="18" rx="5" fill="var(--bg)" stroke="${K[m.k]}" stroke-width="4"/><text x="${m.x}" y="${m.y+25}">${m.t[0]}</text></g>`;
- return `<g class="n" tabindex="0" role="button" data-l="${m.l}" aria-label="${m.l}, te faltan ${f} de ${a.length}"><rect x="${m.x-32}" y="${m.y-24}" width="64" height="66" fill="transparent"/><circle cx="${m.x}" cy="${m.y}" r="21" fill="${K[m.k]}"/><circle class="rg" cx="${m.x}" cy="${m.y}" r="21" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="${m.x}" cy="${m.y}" r="21" fill="none" stroke="#f2b600" stroke-width="5" stroke-dasharray="${c*k/a.length} ${c}" transform="rotate(-90 ${m.x} ${m.y})"/><text class="c" x="${m.x}" y="${m.y+5}">${f||'✓'}</text>${lb}</g>`}).join('')}
+// El mapa se dibuja en 360 de ancho; las posiciones vienen en píxeles de la imagen
+const EM=360/R.mapa.ancho,HM=R.mapa.alto*EM,ZM=R.mapa.zonas||[];
+const M=R.mapa.lugares.map(([l,x,y,k,z=-1])=>({l:l.replace('|',' '),t:l.split('|'),x:x*EM,y:y*EM,k,z}));
+const at=l=>P.filter(p=>p.loc.includes(l)||R.regalos[l]?.includes(p.n)),FULL=[0,0,360,HM];let zona=-1,here='',onlyNo=false,fr=0;
+const vista=()=>zona<0?[...FULL]:ZM[zona].recorte.map(v=>v*EM);
+let vb=vista();
+// Marca con cuántos faltan: el anillo es el avance
+function marca(x,y,t,a,color,attr,r=15){
+  const k=cnt(a),f=a.length-k,c=2*Math.PI*r,lb=t.map((q,i)=>`<text y="${r+15+i*14}">${q}</text>`).join('');
+  return `<g class="n" tabindex="0" role="button" ${attr} aria-label="${t.join(' ')}, te faltan ${f} de ${a.length}" transform="translate(${x} ${y}) scale(${vista()[2]/360})"><rect x="-24" y="${-r-6}" width="48" height="${r*2+22}" fill="transparent"/><circle r="${r+2}" fill="#fff"/><circle r="${r}" fill="${color}"/><circle class="rg" r="${r}" fill="none" stroke="#fff" stroke-width="4"/><circle r="${r}" fill="none" stroke="#1d1d20" stroke-width="4" stroke-dasharray="${c*k/(a.length||1)} ${c}" transform="rotate(-90)"/><text class="c" y="5">${f||'✓'}</text>${lb}</g>`;
+}
+function map(){
+  const lugares=M.filter(m=>m.z===zona).map(m=>{
+    const a=at(m.l);if(a.length)return marca(m.x,m.y,m.t,a,K[m.k],`data-l="${m.l}"`);
+    return `<g transform="translate(${m.x} ${m.y}) scale(${vista()[2]/360})"><rect x="-7" y="-7" width="14" height="14" rx="4" fill="#fff" stroke="${K[m.k]}" stroke-width="4"/>${m.t.map((q,i)=>`<text y="${22+i*14}">${q}</text>`).join('')}</g>`});
+  const zonas=zona>=0?[]:ZM.map((z,i)=>marca(z.x*EM,z.y*EM,z.nombre.split('|'),P.filter(p=>M.some(m=>m.z===i&&at(m.l).includes(p))),'#d32f2f',`data-z="${i}"`,20));
+  $('map').innerHTML=`<image href="${R.mapa.imagen}" width="360" height="${HM}" preserveAspectRatio="none"/>${lugares.join('')}${zonas.join('')}`;
+  const v=vista();$('map').style.aspectRatio=`${v[2]} / ${v[3]}`;$('map').setAttribute('viewBox',vb.join(' '));
+  $('mz').hidden=zona<0;$('mh').textContent=zona<0?'Mapa de '+R.nombre:ZM[zona].nombre.replace('|',' ');
+  $('mi').textContent=zona<0?'El número es cuántos te faltan ahí. Toca un lugar para verlo, o un Área Silvestre para acercarte.':'Ubicación aproximada. Toca un lugar para ver qué hay.';
+}
+async function verZona(i){
+  const de=zona;zona=i;$('map').querySelectorAll('g').forEach(g=>g.remove());
+  $('map').style.aspectRatio=`${vista()[2]} / ${vista()[3]}`;
+  if(i>=0)scrollTo(0,0);else $('map').scrollIntoView({block:'start'});
+  if(i<0&&de>=0){const c=$('map').getBoundingClientRect();scrollTo(0,scrollY+c.top+c.height*ZM[de].y/R.mapa.alto-innerHeight/2)}
+  await fly(vista());map();
+}
 function fly(to){cancelAnimationFrame(fr);const from=[...vb],t0=performance.now();return new Promise(ok=>{const st=t=>{const q=calm?1:Math.min(1,Math.max(0,(t-t0)/520)),e=1-(1-q)**3;vb=from.map((v,i)=>v+(to[i]-v)*e);$('map').setAttribute('viewBox',vb.join(' '));if(q<1)fr=requestAnimationFrame(st);else ok()};fr=requestAnimationFrame(st)})}
-async function zoom(l){const m=M.find(x=>x.l===l);if(!m)return;const g=[...document.querySelectorAll('#map .n')].find(x=>x.dataset.l===l);g?.scrollIntoView({block:'center'});
+async function zoom(l){const m=M.find(x=>x.l===l);if(!m)return;if(m.z!==zona)await verZona(m.z);const g=[...document.querySelectorAll('#map .n')].find(x=>x.dataset.l===l);g?.scrollIntoView({block:'center'});
  // el recorte conserva la proporción y mantiene el lugar a la altura en que se tocó
- const w=130,hh=w*HM/360;await fly([m.x-w/2,m.y-hh*m.y/HM,w,hh]);here=l;onlyNo=false;place(true);if(!$('pd').open)$('pd').showModal();$('pd').scrollTop=0}
+ const[bx,by0,bw,bh]=vista(),q=.4;await fly([m.x-(m.x-bx)*q,m.y-(m.y-by0)*q,bw*q,bh*q]);here=l;onlyNo=false;place(true);if(!$('pd').open)$('pd').showModal();$('pd').scrollTop=0}
 const SC={campo:'<path d="M0 88Q90 50 200 84T400 70V130H0z" fill="#8cc152"/><path d="M0 108Q130 78 260 104T400 98V130H0z" fill="#4f9a3a"/><path d="M60 108v-14M66 108l5-12M54 108l-5-10M300 112v-14M306 112l5-12" stroke="#2c6b25" stroke-width="4" stroke-linecap="round"/>',
 lago:'<path d="M0 78L70 40l60 30 70-42 90 46 60-26 50 30V130H0z" fill="#7f9fd0"/><path d="M0 78H400V130H0z" fill="#2476d2"/><path d="M40 94h70M160 106h90M290 92h60M80 118h50" stroke="#a8d2ff" stroke-width="4" stroke-linecap="round"/>',
 bosque:'<path d="M0 100H400V130H0z" fill="#14523e"/>'+[20,75,120,180,235,290,345,385].map((x,i)=>`<path d="M${x} ${20+i%3*14}l30 ${84-i%3*14}h-60z" fill="${i%2?'#1f7a5c':'#2c9b74'}"/>`).join(''),
@@ -174,14 +197,14 @@ function touch(G,swipe){let hold,held=false,x0=0,y0=0,dx=0,drag=false,down=false
  G.onpointerup=()=>end(false);G.onpointercancel=()=>end(true);G.oncontextmenu=e=>e.preventDefault();
  G.onclick=e=>{if(held){held=false;return}const c=e.target.closest('.s[data-n]');if(!c)return;const n=+c.dataset.n;if(swipe&&varios){mark(n,!has(n),true);$('grid').querySelector(`[data-n="${n}"]`)?.focus({preventScroll:true})}else card(n)}}
 touch($('gw'),true);$('qm').onclick=()=>modo(!varios);$('qa').onclick=()=>{if(!sliding)cajaEntera()};
-$('map').onclick=e=>{const g=e.target.closest('.n');if(g)zoom(g.dataset.l)};$('map').onkeydown=e=>{const g=e.target.closest('.n');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoom(g.dataset.l)}};
-$('pd').onclose=()=>{document.body.append($('toast'));fly(FULL)};$('pd').onclick=e=>{if(e.target===$('pd'))$('pd').close()};
+$('map').onclick=e=>{const g=e.target.closest('.n');if(g)g.dataset.z?verZona(+g.dataset.z):zoom(g.dataset.l)};$('mz').onclick=()=>verZona(-1);$('map').onkeydown=e=>{const g=e.target.closest('.n');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dataset.z?verZona(+g.dataset.z):zoom(g.dataset.l)}};
+$('pd').onclose=()=>{document.body.append($('toast'));fly(vista())};$('pd').onclick=e=>{if(e.target===$('pd'))$('pd').close()};
 for(const i of['list','obj','evo'])$(i).onclick=e=>{const r=e.target.closest('.row');if(r)card(+r.dataset.n)};
 $('hero').onclick=()=>{if($('hero').dataset.n)card(+$('hero').dataset.n)};$('roll').onclick=()=>{pickSug();plan()};
 $('places').onclick=e=>{const b=e.target.closest('.pl');if(b){go('mapa');zoom(b.dataset.l)}};$('types').onclick=e=>{const b=e.target.closest('.pl');if(b)filt('ft',b.dataset.t)};$('vias').onclick=e=>{const b=e.target.closest('.pl');if(b)filt('fv',b.dataset.v)};
 for(const i of['q','fe','fv','ft','fl'])$(i).oninput=()=>{lim=40;list()};$('more').onclick=()=>{lim+=60;list()};
 $('dlg').onclick=e=>{const b=e.target.closest('[data-go]');if(b)card(+b.dataset.go);else if(e.target===$('dlg'))$('dlg').close()};
-$('tot').textContent='de '+TOT;$('mh').textContent='Mapa de '+R.nombre;$('bars').style.gridTemplateColumns=`repeat(${NB},1fr)`;
+$('tot').textContent='de '+TOT;$('bars').style.gridTemplateColumns=`repeat(${NB},1fr)`;
 // Menú de regiones: favoritas primero, luego las listas y después las que vienen
 const KF='catch:favoritas';let favs=[];try{favs=JSON.parse(localStorage.getItem(KF))||[]}catch{}if(!Array.isArray(favs))favs=[];
 const llevas=x=>{if(x===R)return cnt(P);try{return Object.values(JSON.parse(localStorage.getItem('catch:'+x.id))?.h||{}).filter(Boolean).length}catch{return 0}};

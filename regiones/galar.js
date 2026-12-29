@@ -1105,14 +1105,15 @@ nidos:{
 // Regalos, intercambios e historia que se muestran en cada lugar
 regalos:{'Pueblo Yarda':[378],'Ciudad Puntera':[381],'Ciudad Artejo':[399,400],'Pueblo Auriga':[249],'Pueblo Hoyuelo':[184],'Pueblo Plié':[329],'Ruta 6':[374,375,376,377]},
 mapa:{
-alto:1310,
-camino:'M180 50V125L285 150L235 225V300H60V75M285 150L325 225V300H235M150 300V370M180 590V665M45 665H315V742L247 819H45V665M180 819V890M180 1130V1262H90M180 1190H90',
-zonas:[{nombre:'Área Silvestre, norte',y:352,alto:262},{nombre:'Área Silvestre, sur',y:876,alto:262}],
-// [nombre ("|" corta la línea), x, y, paisaje]
-lugares:[['Ciudad Puntera',180,50,'ciudad'],['Ruta 10',180,125,'nieve'],['Pueblo Auriga',285,150,'ciudad'],['Ruta 8',235,225,'nieve'],['Ruta 9',325,225,'costa'],['Pueblo Crampón',325,300,'ciudad'],['Ruta 7',235,300,'campo'],['Ciudad Artejo',150,300,'ciudad'],['Ruta 6',60,300,'arena'],['Pueblo Ladera',60,225,'ciudad'],['Bosque Lumirinto',60,150,'bosque'],['Pueblo Plié',60,75,'ciudad'],
-['Lago del Enfado',70,410,'lago'],['Colinas de Artejo',180,410,'roca'],['Gorro del Gigante',290,410,'roca'],['Cuenca Polvorienta',70,488,'arena'],['Llanura Pétrea',180,488,'roca'],['Espejo del Gigante',290,488,'campo'],['Valle Entrepuentes',120,566,'campo'],['Ribera de Pistón',240,566,'lago'],
-['Pueblo Hoyuelo',45,665,'ciudad'],['Ruta 5',180,665,'campo'],['Pueblo Amura',315,665,'ciudad'],['Ruta 4',45,742,'campo'],['Mina de Galar',45,819,'mina'],['Ruta 3',113,819,'campo'],['Ciudad Pistón',180,819,'ciudad'],['Afueras de|Pistón',247,819,'campo'],['Mina de Galar|n.º 2',315,742,'mina'],
-['Antigua Atalaya',70,935,'roca'],['Lago Axew (este)',180,935,'lago'],['Lago Milotic (norte)',290,935,'lago'],['Lago Axew (oeste)',70,1013,'lago'],['Ojo de Axew',180,1013,'campo'],['Lago Milotic (sur)',290,1013,'lago'],['Arboleda Claroscuro',70,1091,'bosque'],['Pradera Radiante',180,1091,'campo'],['Silla del Gigante',290,1091,'roca'],
-['Ruta 2',90,1190,'campo'],['Ruta 1',180,1190,'campo'],['Pueblo Yarda',180,1262,'ciudad'],['Bosque Oniria',90,1262,'bosque']]
+// Las posiciones van en píxeles de una imagen de ancho x alto. Se puede cambiar por una más grande de iguales proporciones sin tocar nada más
+imagen:'mapas/galar.png', ancho:190, alto:488,
+// Zonas con muchos lugares: se tocan y el mapa se acerca al recorte [x, y, ancho, alto]
+zonas:[{nombre:'Área Silvestre|norte',x:93,y:266,recorte:[68,243,60,86]},{nombre:'Área Silvestre|sur',x:88,y:370,recorte:[54,338,70,68]}],
+// [nombre ("|" corta la línea), x, y, paisaje, zona (número en la lista de arriba, si está dentro de una)]
+lugares:[['Ciudad Puntera',92,70,'ciudad'],['Ruta 10',105,150,'nieve'],['Pueblo Auriga',152,163,'ciudad'],['Ruta 8',133,203,'nieve'],['Ruta 9',165,205,'costa'],['Pueblo Crampón',172,232,'ciudad'],['Ruta 7',130,240,'campo'],['Ciudad Artejo',92,226,'ciudad'],['Ruta 6',54,228,'arena'],['Pueblo Ladera',44,205,'ciudad'],['Bosque Lumirinto',42,180,'bosque'],['Pueblo Plié',35,151,'ciudad'],
+['Lago del Enfado',79,254,'lago',0],['Colinas de Artejo',93,250,'roca',0],['Gorro del Gigante',108,256,'roca',0],['Cuenca Polvorienta',84,270,'arena',0],['Llanura Pétrea',95,281,'roca',0],['Espejo del Gigante',110,272,'campo',0],['Valle Entrepuentes',101,296,'campo',0],['Ribera de Pistón',110,314,'lago',0],
+['Pueblo Hoyuelo',43,257,'ciudad'],['Ruta 5',64,280,'campo'],['Pueblo Amura',144,268,'ciudad'],['Ruta 4',30,287,'campo'],['Mina de Galar',32,313,'mina'],['Ruta 3',58,318,'campo'],['Ciudad Pistón',83,310,'ciudad'],['Afueras de|Pistón',111,318,'campo'],['Mina de Galar|n.º 2',138,304,'mina'],
+['Antigua Atalaya',65,348,'roca',1],['Lago Axew (este)',82,352,'lago',1],['Lago Milotic (norte)',108,354,'lago',1],['Lago Axew (oeste)',64,365,'lago',1],['Ojo de Axew',81,367,'campo',1],['Lago Milotic (sur)',107,384,'lago',1],['Arboleda Claroscuro',65,384,'bosque',1],['Pradera Radiante',86,389,'campo',1],['Silla del Gigante',97,371,'roca',1],
+['Ruta 2',122,425,'campo'],['Ruta 1',97,442,'campo'],['Pueblo Yarda',118,468,'ciudad'],['Bosque Oniria',57,465,'bosque']]
 }
 });

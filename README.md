@@ -42,10 +42,11 @@ El menú de inicio la muestra sola si su `id` coincide con el de `MENU`, en `js/
 ## Estructura
 
 - `regiones/`: datos y mapa de cada región
+- `mapas/`: imagen del mapa de cada región
 - `js/app.js`: pantallas, avance y animaciones
 - `css/app.css`: estilos
 - `sw.js`: modo sin internet
 
 ## Créditos
 
-Proyecto de fans sin fines de lucro, sin relación con Nintendo, Game Freak, Creatures ni The Pokémon Company, dueños de los nombres. Las gemas, los símbolos, los paisajes y el mapa son originales. Las imágenes de los Pokémon son de sus dueños: no están en este repositorio, se cargan desde [PokéAPI](https://pokeapi.co), que también es la fuente de los datos. Fuentes Rubik y Sofia Sans, con licencia SIL OFL.
+Proyecto de fans sin fines de lucro, sin relación con Nintendo, Game Freak, Creatures ni The Pokémon Company, dueños de los nombres. Las gemas, los símbolos y los paisajes son originales. El mapa y las imágenes de los Pokémon son de sus dueños; las de los Pokémon no están en este repositorio, se cargan desde [PokéAPI](https://pokeapi.co), que también es la fuente de los datos. Fuentes Rubik y Sofia Sans, con licencia SIL OFL.
