@@ -1106,7 +1106,7 @@ nidos:{
 regalos:{'Pueblo Yarda':[378],'Ciudad Puntera':[381],'Ciudad Artejo':[399,400],'Pueblo Auriga':[249],'Pueblo Hoyuelo':[184],'Pueblo Plié':[329],'Ruta 6':[374,375,376,377]},
 mapa:{
 // Las posiciones van en píxeles de una imagen de ancho x alto. Se puede cambiar por una más grande de iguales proporciones sin tocar nada más
-imagen:'mapas/galar.png', ancho:190, alto:488,
+imagen:'mapas/galar.webp', ancho:190, alto:488,
 // Zonas con muchos lugares: se tocan y el mapa se acerca al recorte [x, y, ancho, alto]
 zonas:[{nombre:'Área Silvestre|norte',x:93,y:266,recorte:[68,243,60,86]},{nombre:'Área Silvestre|sur',x:88,y:370,recorte:[54,338,70,68]}],
 // [nombre ("|" corta la línea), x, y, paisaje, zona (número en la lista de arriba, si está dentro de una)]
