@@ -37,7 +37,7 @@ En **Avance → Respaldo** se copia un código con todo el progreso. Ese mismo c
 2. Agrega su `<script>` en `index.html`, antes de `js/app.js`.
 3. Agrégalo a `ARCHIVOS` en `sw.js` y sube `VERSION`.
 
-Con dos o más regiones aparece un selector arriba. Cada una guarda su avance por separado.
+El menú de inicio la muestra sola si su `id` coincide con el de `MENU`, en `js/app.js`; mientras no tenga archivo dice "Próximamente". Cada región guarda su avance por separado.
 
 ## Estructura
 

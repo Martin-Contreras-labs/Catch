@@ -1,13 +1,13 @@
 // Red primero para recibir cambios; si no hay internet, usa la copia guardada. Sube VERSION al agregar archivos.
-const VERSION = 'catch-3';
+const VERSION = 'catch-4';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'regiones/galar.js',
   'fuentes/rubik-latin-400-normal.woff2', 'fuentes/rubik-latin-600-normal.woff2', 'fuentes/rubik-latin-800-normal.woff2',
   'fuentes/sofia-sans-extra-condensed-latin-600-normal.woff2', 'iconos/icon-192.png', 'iconos/icon-512.png', 'iconos/apple-touch-icon.png'];
 // Las imágenes de la API se guardan la primera vez que se ven y después salen de aquí, también sin internet
-const IMAGENES = 'imagenes-1', HOST = 'raw.githubusercontent.com';
+const IMAGENES = 'imagenes-2', HOST = 'cdn.jsdelivr.net';
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k.startsWith('catch-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+  .then(ks => Promise.all(ks.filter(k => /^(catch|imagenes)-/.test(k) && k !== VERSION && k !== IMAGENES).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method === 'GET' && new URL(e.request.url).host === HOST) {
     e.respondWith((async () => {
