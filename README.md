@@ -33,6 +33,10 @@ En **Avance → Respaldo** se copia un código con todo el progreso. Ese mismo c
 
 En la ficha de cada uno se usa su versión animada (`GIF`, en el mismo archivo). Si no existe, queda la imagen normal.
 
+## Tabla de tipos
+
+Vive en `js/tipos.js` y es la misma para todas las regiones. Datos de [PokéAPI](https://pokeapi.co).
+
 ## Agregar otra región
 
 1. Copia `regiones/galar.js` con otro nombre y cambia `id`, `nombre`, `juego`, la lista, los regalos y el mapa. Los números van seguidos desde el 1. `api` es el ID de cada uno en la API de imágenes, en el mismo orden de la lista; sin él se usan las gemas. `donde` (lugar, parte, forma, nivel y % por clima) y `nidos` (incursiones) son opcionales.
